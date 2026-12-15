@@ -39,6 +39,7 @@ header{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#064e3
 .n{background:var(--card);border:1px solid var(--bd);border-right:4px solid var(--g);border-radius:14px;padding:14px;margin-bottom:12px}
 .n small{color:var(--g);font-weight:700;font-size:.75rem}.n h3{font-size:1.02rem;margin:4px 0;line-height:1.5}.n p{color:var(--mu);font-size:.87rem;line-height:1.7}
 .empty{text-align:center;color:var(--mu);padding:30px 0}
+.lu{display:none;gap:10px;margin-top:12px;border-top:1px solid var(--bd);padding-top:10px}.m.open .lu{display:flex}.lc{flex:1;font-size:.78rem;line-height:1.8}.lc b{display:block;color:var(--g);margin-bottom:4px}.lc small{display:block;color:var(--mu);margin-top:4px;line-height:1.6}.tag{font-size:.7rem;color:var(--gold);text-align:center;margin-top:8px}.m{cursor:pointer}
 .srch{width:100%;margin:0 0 10px;padding:10px 14px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:.9rem}
 #days button{padding:7px 14px;font-size:.85rem}
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#08110d;border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -67,7 +68,7 @@ header{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#064e3
     <div class="box"><h3>سحب المباريات من API-Football</h3>
       <input id="key" placeholder="مفتاح API (بيتحفظ على تليفونك بس)">
       <input id="sd" type="date">
-      <button id="sync">سحب مباريات اليوم ده</button><button id="syncN">سحب 3 أيام</button><button id="syncL">تحديث النتائج المباشرة</button><div class="msg" id="sm"></div></div>
+      <button id="sync">سحب مباريات اليوم ده</button><button id="syncN">سحب 3 أيام</button><button id="syncL">تحديث النتائج المباشرة</button><button id="syncLU">سحب التشكيلات</button><div class="msg" id="sm"></div></div>
     <div class="box"><h3>إضافة خبر</h3>
       <input id="nt" placeholder="العنوان"><input id="ng" placeholder="التصنيف (مثال: أخبار سريعة)">
       <textarea id="ns" rows="3" placeholder="الملخص"></textarea>
@@ -80,7 +81,7 @@ header{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#064e3
 </div>
 
 <div class="wrap" id="app">
-  <div class="tabs"><button class="on" data-t="matches">📅 المباريات</button><button data-t="news">📰 أخبار سريعة</button></div>
+  <div class="tabs"><button class="on" data-t="matches">⚽ المباريات</button><button data-t="news">📰 أخبار سريعة</button></div>
   <div id="matches"><div class="chips" id="days"></div><input class="srch" id="q" placeholder="🔍 ابحث عن فريق أو بطولة"><div class="chips" id="chips"></div><div id="list"><div class="empty">جاري التحميل…</div></div></div>
   <div id="news" hidden></div>
 </div>
@@ -101,7 +102,12 @@ let matches=[],news=[],league='الكل',dayOff=0,q='';
 const AR={'Egypt Premier League':'الدوري المصري','Premier League':'الدوري الإنجليزي','La Liga':'الدوري الإسباني','Serie A':'الدوري الإيطالي','Bundesliga':'الدوري الألماني','Ligue 1':'الدوري الفرنسي','UEFA Champions League':'دوري أبطال أوروبا','UEFA Europa League':'الدوري الأوروبي','CAF Champions League':'دوري أبطال أفريقيا','CAF Confederation Cup':'الكونفدرالية الأفريقية','Saudi League':'الدوري السعودي','World Cup':'كأس العالم','Egypt Cup':'كأس مصر','FA Cup':'كأس الاتحاد الإنجليزي','Copa del Rey':'كأس إسبانيا',
 'Al Ahly':'الأهلي','Zamalek':'الزمالك','Zamalek SC':'الزمالك','Pyramids FC':'بيراميدز','Al Masry':'المصري','Al-Masry':'المصري','Ismaily SC':'الإسماعيلي','Al Ittihad':'الاتحاد','Real Madrid':'ريال مدريد','Barcelona':'برشلونة','Atletico Madrid':'أتلتيكو مدريد','Manchester City':'مانشستر سيتي','Manchester United':'مانشستر يونايتد','Liverpool':'ليفربول','Arsenal':'أرسنال','Chelsea':'تشيلسي','Tottenham':'توتنهام','Bayern Munich':'بايرن ميونخ','Borussia Dortmund':'دورتموند','Juventus':'يوفنتوس','AC Milan':'ميلان','Inter':'إنتر','Napoli':'نابولي','Paris Saint Germain':'باريس سان جيرمان','Al Nassr':'النصر','Al Hilal':'الهلال','Egypt':'مصر','Saudi Arabia':'السعودية','Morocco':'المغرب','Brazil':'البرازيل','Argentina':'الأرجنتين','France':'فرنسا','Spain':'إسبانيا','England':'إنجلترا','Germany':'ألمانيا'};
 const ar=n=>AR[n]||n;
-const dayMatches=()=>{const key=dayOff==='live'?'':dKey(new Date(Date.now()+dayOff*864e5));return matches.filter(m=>dayOff==='live'?LIVE.includes(m.st):dKey(new Date(m.t))===key)};
+AR['★']='⭐ الأهم';AR['Turkey Super Lig']='الدوري التركي';AR['Morocco Botola Pro']='الدوري المغربي';AR['South Africa PSL']='الدوري الجنوب أفريقي';AR['Africa Cup of Nations']='كأس أمم أفريقيا';AR['FIFA Club World Cup']='كأس العالم للأندية';AR['UEFA Europa Conference League']='دوري المؤتمر الأوروبي';
+const FID=[233,714,12,20,2,3,39,140,135,78,61,307,1,6,15,848,45,143,9001,9002,9003],FN=['Egypt Premier League','Egypt Cup','CAF Champions League','CAF Confederation Cup','UEFA Champions League','UEFA Europa League','Premier League','La Liga','Serie A','Bundesliga','Ligue 1','Saudi League','World Cup','Africa Cup of Nations','FIFA Club World Cup','UEFA Europa Conference League','FA Cup','Copa del Rey'];
+const openSet=new Set();
+const luHtml=m=>{if(!m.lu)return'';const side=(t,x)=>x?'<div class="lc"><b>'+esc(ar(t))+(x.f?' • '+esc(x.f):'')+'</b>'+(x.s||[]).map(p=>'<div>'+esc(p[0])+' '+esc(p[1])+'</div>').join('')+(x.c?'<small>المدرب: '+esc(x.c)+'</small>':'')+((x.b||[]).length?'<small>البدلاء: '+x.b.map(n=>esc(n)).join('، ')+'</small>':'')+'</div>':'';return '<div class="lu">'+side(m.h,m.lu.h)+side(m.a,m.lu.a)+'</div>'};
+const rank=m=>{let i=FID.indexOf(m.lid);return i<0?999:i},isFeat=m=>rank(m)<999;
+const dayMatches=()=>{const key=dayOff==='live'?'':dKey(new Date(Date.now()+dayOff*864e5));return matches.filter(m=>isFeat(m)&&(dayOff==='live'?LIVE.includes(m.st):dKey(new Date(m.t))===key))};
 
 /* ===== عرض ===== */
 const fmtT=d=>new Intl.DateTimeFormat('ar-EG',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hour12:true}).format(d);
@@ -114,20 +120,20 @@ function status(m){const n=Date.now(),s=new Date(m.t).getTime();
   if(DONE.includes(m.st))return{c:'',x:'انتهت'};
   if(['PST','CANC','ABD','SUSP'].includes(m.st))return{c:'',x:'مؤجلة'};
   return n<s?{c:'',x:'لم تبدأ'}:{c:'',x:'بدأت'}}
-function renderChips(){const cnt={};dayMatches().forEach(m=>cnt[m.league]=(cnt[m.league]||0)+1);
-  const ls=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
+function renderChips(){const cnt={},rk={};dayMatches().forEach(m=>{cnt[m.league]=(cnt[m.league]||0)+1;rk[m.league]=rank(m)});
+  const ls=Object.keys(cnt).sort((a,b)=>(rk[a]-rk[b])||cnt[b]-cnt[a]);
   $('#chips').innerHTML=['الكل',...ls].map(l=>'<button class="'+(l===league?'on':'')+'" data-l="'+esc(l)+'">'+esc(ar(l))+'</button>').join('')}
 function renderMatches(){
-  const qq=q.trim().toLowerCase(),ms=dayMatches().filter(m=>(league==='الكل'||m.league===league)&&(!qq||(ar(m.h)+' '+ar(m.a)+' '+ar(m.league)+' '+m.h+' '+m.a+' '+m.league).toLowerCase().includes(qq)));
-  if(!ms.length){$('#list').innerHTML='<div class="empty">لا توجد مباريات حاليًا</div>';return}
+  const qq=q.trim().toLowerCase(),ms=dayMatches().filter(m=>(league==='الكل'||m.league===league)&&(!qq||(ar(m.h)+' '+ar(m.a)+' '+ar(m.league)+' '+m.h+' '+m.a+' '+m.league).toLowerCase().includes(qq))).sort((x,y)=>rank(x)-rank(y)||new Date(x.t)-new Date(y.t));
+  if(!ms.length){$('#list').innerHTML='<div class="empty">لا توجد مباريات مهمة في اليوم ده</div>';return}
   let out='',last='';
   for(const m of ms){const d=new Date(m.t),k=dKey(d);
     if(k!==last){out+='<div class="day">'+dLbl(d)+'</div>';last=k}
     const st=status(m),hasSc=m.gh!=null&&m.ga!=null;
-    out+='<div class="m"><div class="lg">'+(okUrl(m.lg)?'<img src="'+esc(m.lg)+'" alt="" onerror="this.remove()">':'')+esc(ar(m.league))+'</div><div class="row"><div class="t">'+crest(m.hl,m.h)+esc(ar(m.h))+'</div><div class="mid">'+
+    out+='<div class="m'+(openSet.has(m.id)?' open':'')+'" data-id="'+esc(m.id)+'"><div class="lg">'+(okUrl(m.lg)?'<img src="'+esc(m.lg)+'" alt="" onerror="this.remove()">':'')+esc(ar(m.league))+'</div><div class="row"><div class="t">'+crest(m.hl,m.h)+esc(ar(m.h))+'</div><div class="mid">'+
       (hasSc?'<div class="sc">'+esc(m.gh)+' - '+esc(m.ga)+'</div>':'<div class="tm">'+fmtT(d)+'</div>')+
       '<span class="st '+st.c+'">'+st.x+'</span>'+(m.ch?'<div class="ch">📺 '+esc(m.ch)+'</div>':'')+
-      '</div><div class="t">'+crest(m.al,m.a)+esc(ar(m.a))+'</div></div></div>'}
+      '</div><div class="t">'+crest(m.al,m.a)+esc(ar(m.a))+'</div></div>'+(m.lu?'<div class="tag">👥 اضغط لعرض التشكيلة</div>':'')+luHtml(m)+'</div>'}
   $('#list').innerHTML=out}
 function ago(d){const m=Math.round((Date.now()-d)/6e4);if(m<1)return'الآن';if(m<60)return'منذ '+m+' دقيقة';const h=Math.round(m/60);return h<24?'منذ '+h+' ساعة':'منذ '+Math.round(h/24)+' يوم'}
 function renderNews(){
@@ -135,7 +141,7 @@ function renderNews(){
   $('#nlist').innerHTML=news.map(n=>'<div class="nr"><span>'+esc(n.title)+'</span><button class="x" data-del="'+esc(n.id)+'">حذف</button></div>').join('')}
 
 /* ===== البيانات من Firebase ===== */
-onSnapshot(query(collection(db,'matches'),orderBy('t'),limit(1500)),s=>{matches=s.docs.map(d=>d.data());renderChips();renderMatches()},()=>{$('#list').innerHTML='<div class="empty">تعذر تحميل المباريات</div>'});
+onSnapshot(query(collection(db,'matches'),orderBy('t'),limit(1500)),s=>{matches=s.docs.map(d=>({id:d.id,...d.data()}));renderChips();renderMatches()},()=>{$('#list').innerHTML='<div class="empty">تعذر تحميل المباريات</div>'});
 onSnapshot(query(collection(db,'news'),orderBy('t','desc'),limit(30)),s=>{news=s.docs.map(d=>({id:d.id,...d.data()}));renderNews()});
 onSnapshot(doc(db,'settings','app'),s=>{const a=$('#ad'),d=s.data()||{};a.textContent=d.adText||'';a.style.display=d.adText?'grid':'none';
   if(okUrl(d.adLink)){a.href=d.adLink;a.target='_blank';a.rel='noopener'}else a.removeAttribute('href');
@@ -148,6 +154,7 @@ function renderDays(){const n=Date.now(),wd=o=>new Intl.DateTimeFormat('ar-EG',{
   const it=[['live','🔴 مباشر'],[-1,'أمس'],[0,'اليوم'],[1,'غدًا'],[2,wd(2)],[3,wd(3)]];
   $('#days').innerHTML=it.map(([k,l])=>'<button class="'+(k===dayOff?'on':'')+'" data-d="'+k+'">'+l+'</button>').join('')}
 $('#days').onclick=e=>{const b=e.target.closest('button');if(b){dayOff=b.dataset.d==='live'?'live':+b.dataset.d;league='الكل';renderDays();renderChips();renderMatches()}};
+$('#list').onclick=e=>{const c=e.target.closest('.m');if(!c||!c.querySelector('.lu'))return;const id=c.dataset.id;openSet.has(id)?openSet.delete(id):openSet.add(id);c.classList.toggle('open')};
 $('#q').oninput=e=>{q=e.target.value;renderMatches()};
 renderDays();
 setInterval(()=>{renderMatches();renderNews()},60000);
@@ -164,13 +171,19 @@ $('#out').onclick=()=>signOut(auth);
 try{$('#key').value=localStorage.getItem('kt_key')||''}catch(e){}
 $('#sd').value=dKey(new Date());
 
+const SPEC={9001:'Turkey Super Lig',9002:'Morocco Botola Pro',9003:'South Africa PSL'};
+function lidOf(f){const n=f.league.name||'',c=f.league.country||'';
+  if(/^t(u|ü)rk/i.test(c)&&/s(u|ü)per lig/i.test(n))return 9001;
+  if(/^morocco$/i.test(c)&&/^botola pro/i.test(n))return 9002;
+  if(/^south.?africa$/i.test(c)&&/premier soccer league|premiership/i.test(n))return 9003;
+  return f.league.id}
 async function syncDay(date,key){
   const r=await fetch('https://v3.football.api-sports.io/fixtures?'+(date==='live'?'live=all':'date='+date)+'&timezone='+TZ,{headers:{'x-apisports-key':key}});
   const j=await r.json();
   if(j.errors&&Object.keys(j.errors).length)throw new Error(Object.values(j.errors).join(' | '));
-  const list=j.response||[];
+  const list=(j.response||[]).filter(f=>FID.includes(lidOf(f)));
   for(let i=0;i<list.length;i+=400){const b=writeBatch(db);
-    list.slice(i,i+400).forEach(f=>b.set(doc(db,'matches',String(f.fixture.id)),{league:(f.league.name==='Premier League'&&f.league.country!=='England')?f.league.country+' Premier League':f.league.name,lg:f.league.logo||'',h:f.teams.home.name,hl:f.teams.home.logo||'',a:f.teams.away.name,al:f.teams.away.logo||'',t:new Date(f.fixture.date).toISOString(),st:f.fixture.status.short,gh:f.goals.home,ga:f.goals.away},{merge:true}));
+    list.slice(i,i+400).forEach(f=>b.set(doc(db,'matches',String(f.fixture.id)),{lid:lidOf(f),league:SPEC[lidOf(f)]||((f.league.name==='Premier League'&&f.league.country!=='England')?f.league.country+' Premier League':f.league.name),lg:f.league.logo||'',h:f.teams.home.name,hl:f.teams.home.logo||'',a:f.teams.away.name,al:f.teams.away.logo||'',t:new Date(f.fixture.date).toISOString(),st:f.fixture.status.short,gh:f.goals.home,ga:f.goals.away},{merge:true}));
     await b.commit()}
   return list.length}
 async function runSync(days){
@@ -182,6 +195,18 @@ async function runSync(days){
 $('#sync').onclick=()=>runSync(1);$('#syncN').onclick=()=>runSync(3);
 $('#syncL').onclick=async()=>{const key=$('#key').value.trim(),m=$('#sm');if(!key){m.textContent='اكتب مفتاح API';return}
   try{m.textContent='جاري التحديث…';m.textContent='تم تحديث '+await syncDay('live',key)+' مباراة مباشرة'}catch(e){m.textContent='خطأ: '+e.message}};
+$('#syncLU').onclick=async()=>{const key=$('#key').value.trim(),m=$('#sm');if(!key){m.textContent='اكتب مفتاح API';return}
+  const now=Date.now(),L=matches.filter(x=>isFeat(x)&&!DONE.includes(x.st)&&new Date(x.t)-now<3*36e5&&new Date(x.t)-now>-2*36e5).slice(0,15);
+  if(!L.length){m.textContent='مفيش مباريات مهمة خلال 3 ساعات';return}
+  let ok=0,no=0;
+  try{for(const x of L){m.textContent='جاري سحب التشكيلات… '+(ok+no+1)+'/'+L.length;
+    const r=await fetch('https://v3.football.api-sports.io/fixtures/lineups?fixture='+x.id,{headers:{'x-apisports-key':key}});const j=await r.json();
+    if(j.errors&&Object.keys(j.errors).length)throw new Error(Object.values(j.errors).join(' | '));
+    const R=j.response||[];if(R.length<2){no++;continue}
+    const pack=t=>({f:t.formation||'',c:(t.coach&&t.coach.name)||'',s:(t.startXI||[]).map(p=>[p.player.number,p.player.name]),b:(t.substitutes||[]).map(p=>p.player.name)});
+    const hi=R.findIndex(t=>t.team&&t.team.name===x.h),H=R[hi<0?0:hi],A=R[hi<0?1:1-hi];
+    await setDoc(doc(db,'matches',x.id),{lu:{h:pack(H),a:pack(A)}},{merge:true});ok++}
+    m.textContent='تم: '+ok+' تشكيلة'+(no?' • '+no+' لسه ما نزلتش':'')}catch(e){m.textContent='خطأ: '+e.message}};
 $('#addN').onclick=async()=>{const title=$('#nt').value.trim();if(!title){$('#nm').textContent='اكتب العنوان';return}
   try{await addDoc(collection(db,'news'),{title,tag:$('#ng').value.trim(),s:$('#ns').value.trim(),t:new Date().toISOString()});$('#nt').value=$('#ng').value=$('#ns').value='';$('#nm').textContent='تم النشر'}catch(e){$('#nm').textContent='لا توجد صلاحية'}};
 $('#nlist').onclick=async e=>{const b=e.target.closest('[data-del]');if(b){try{await deleteDoc(doc(db,'news',b.dataset.del))}catch(x){$('#nm').textContent='لا توجد صلاحية'}}};
